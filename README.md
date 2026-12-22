@@ -1,5 +1,7 @@
 # Retail Sales Forecasting & Inventory Planning
 
+**[Open the Retail Outlook demo](https://aidanvp6-droid.github.io/projects/retail-outlook/)** · [Aidan Paul’s portfolio](https://aidanvp6-droid.github.io/)
+
 A retail buyer needs to place orders in full cases under a fixed budget. This project uses public U.S. sales data to forecast six retail sectors, then tests purchasing decisions for a fictional 18-product store.
 
 **Python · SQLite · pandas · scikit-learn · JavaScript · discrete optimization**
@@ -8,7 +10,7 @@ A retail buyer needs to place orders in full cases under a fixed budget. This pr
 
 ## Try the demo
 
-Open [Retail-Outlook.html](Retail-Outlook.html) on GitHub, choose **Download raw file**, then open the downloaded file in a browser. The demo runs offline without installation.
+[Launch the interactive demo](https://aidanvp6-droid.github.io/projects/retail-outlook/) in your browser. For offline use, open [Retail-Outlook.html](Retail-Outlook.html) on GitHub, select **Download raw file**, and open the downloaded file in your browser.
 
 Try the **Sporting goods** filter, then open **Inventory plan** and lower the spending limit to $20,000. The store now falls 481 units short of its target.
 
