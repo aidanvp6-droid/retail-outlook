@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail Outlook | Sales and inventory planning</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153932;background:#f5f6f1;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#10382f;color:#fff}
+.wrap{width:min(1240px,94%);margin:auto}.flex,nav,.kpis,.top,.legend,.brand,.tabs{display:flex;align-items:center;gap:16px}nav,.top{justify-content:space-between}.brand{font-weight:660;font-size:20px;letter-spacing:-.6px;gap:10px}.brand svg{width:32px}nav{min-height:76px}.tabs{align-self:stretch;gap:24px}.tabs button{border:0;padding:0 5px;border-bottom:3px solid transparent;color:#b9cdc4;border-radius:0;font-size:14px}.tabs .active{border-color:#c1e877;color:white}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{font-weight:550;border:1px solid #ced9cf;border-radius:8px;background:transparent;padding:10px 14px}button:hover,select:hover{background:#8da79622}select{background:white;max-width:100%}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cc8929}
+.meta,.small,small,footer{color:#62756e;font-size:13px}.meta{color:#dae2dc}.meta:before{content:"";display:inline-block;width:7px;height:7px;background:#c1e877;border-radius:50%;margin:0 9px 2px 0}main{padding:34px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.2vw,43px);letter-spacing:-1.6px;line-height:1.25;font-weight:630;margin:4px 0 7px}h2{font-size:19px;letter-spacing:-.45px;font-weight:650}h3{font-size:16px}.over,th{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.1px;color:#62776b}.over{color:#257762}.top{margin-bottom:24px}.kpis{align-items:stretch;margin-bottom:18px;gap:14px;display:grid;grid-template-columns:repeat(4,1fr)}
+.card,.kpi{padding:22px 24px;background:#fff;border:1px solid #dfe5db;border-radius:15px;min-width:0}
+.kpi{padding:19px 22px}.kpi b{display:block;font-size:clamp(23px,2.6vw,36px);line-height:1.32;letter-spacing:-1px;font-weight:600;margin:5px 0}
+.kpi:first-child{background:#154e41;color:white;border-color:#154e41}.kpi:first-child small,.kpi:first-child .over{color:#c2ded0}.kpi:first-child b{color:#d2f59b}
+.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin:0 0 18px}.legend{font-size:12px;gap:14px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:16px;height:3px;margin:0 6px 3px 0;background:#127159}.legend .f:before{background:#d86c25}.legend .band:before{height:9px;background:#f9dcc3;margin-bottom:0}.legend .base:before{background:#9aaba4}
+.card .top{margin:0 0 14px;align-items:flex-start;flex-wrap:wrap}.plot{position:relative;margin:6px 0}.plot svg{display:block;width:100%;overflow:visible}.tip{position:absolute;pointer-events:none;display:none;background:#0a342ddd;color:white;border-radius:8px;padding:10px 14px;white-space:pre;line-height:1.7;font-size:12px;top:2px;z-index:3}.note{border-radius:10px;padding:14px;background:#eff5ea;font-size:14px;margin-top:12px}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:12px 9px;border-bottom:1px solid #e9ede7}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}tbody tr:last-child td{border:0}td:first-child{font-weight:560}.positive{color:#146047}.negative{color:#a74b1d}.badge{font-size:12px;display:inline-block;color:#176245;background:#e4f3df;border-radius:6px;padding:3px 7px}.pick{border:0;text-align:left;padding:0;text-decoration:underline;text-decoration-color:#c9ddd2;text-underline-offset:4px}.bar{flex:1;background:#edf1eb;border-radius:3px;height:9px;overflow:hidden}.bar i{display:block;height:100%;background:#46937a}.row{margin:19px 0 0}.row .top{margin:0 0 6px}.row small{font-size:12px}.facts{margin-top:12px;color:#597064;font-size:14px}footer{padding:0 0 36px}a{color:#24624f}.actions{flex-wrap:wrap;gap:10px;font-size:14px}.primary{background:#185443;color:white;border-color:#185443}.primary:hover{background:#236b58}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:18px}.controls input{width:100%;accent-color:#185443}.controls label b{float:right}.controls label{display:block;font-size:14px}.hint{color:#63796f;font-size:13px;margin:12px 0 0}summary{cursor:pointer;font-weight:600}details p{margin-top:9px}.section{margin-top:18px}svg text{font-family:inherit}.span{grid-column:1/-1}
+@media(max-width:950px){.meta{display:none}.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.card,.kpi{padding:18px}.top{flex-wrap:wrap}.controls{gap:15px}.wrap{width:94%}}
+@media(max-width:670px){nav{align-items:flex-start;flex-direction:column;padding-top:14px;gap:8px}.tabs{gap:10px;justify-content:space-between}.tabs button{padding:10px 2px;font-size:13px}.card,.kpi{padding:14px}.kpis{gap:8px}.kpi .over{font-size:10px;letter-spacing:.5px}.kpi small{font-size:12px}.grid{gap:12px}.controls{grid-template-columns:1fr}.top{gap:10px}main{padding-top:24px}h2{font-size:17px}.actions{font-size:13px}.wrap{width:93%}.kpi b{font-size:23px}.small{font-size:12px}}
+@media print{.tabs,button,.controls{display:none}.grid{display:block}.card{margin:10px 0;break-inside:avoid}.scroll{overflow:visible}body{background:white}header,.brand,.meta{color:#10382f}}
+</style>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 22V32H10V22Z M14 14V32H21V14Z M25 5V32H32V5Z" fill="#d2f59b"/></svg>Retail Outlook</div>
+<div class="tabs"><button data-tab="overview" class="active">Sales outlook</button><button data-tab="test">Model results</button><button data-tab="stock">Inventory plan</button></div><div class="meta">Data through Oct 2026</div></nav></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">Retail Outlook &nbsp; / &nbsp; Analysis by sector using <a href="https://www.census.gov/retail/index.html">U.S. Census Bureau</a> monthly retail sales via <a href="https://fred.stlouisfed.org/">FRED</a>. Nominal dollars, no seasonal adjustment. Historical snapshot. Inventory inputs are fictional.</footer>
+<script>
+const D=/*PAYLOAD*/;
+const $=s=>document.querySelector(s), main=$('#main'), sectors=[...new Set(D.history.map(r=>r.sector))].sort();
+let tab='overview',sector='All six sectors',horizon=1,settings={budget:30000,shock:0,buffer:10};
+const match=r=>sector==='All six sectors'||r.sector===sector;
+const pct=n=>(n*100).toFixed(2)+'%',delta=n=>(n>0?'+':'')+(n*100).toFixed(1)+'%',num=n=>Math.round(n).toLocaleString('en-US'),usd=n=>'$'+num(n),bn=n=>'$'+(n/1000).toFixed(2)+'B';
+const sum=(a,k)=>a.reduce((s,r)=>s+(typeof k==='function'?k(r):r[k]),0);
+const date=(v,y='numeric')=>new Date(v+'T00:00:00').toLocaleString('en-US',{month:'short',year:y});
+const sign=n=>'<span class="'+(n>=0?'positive':'negative')+'">'+delta(n)+'</span>';
+function stats(a){return '<div class="kpis">'+a.map(([t,v,c])=>'<div class="kpi"><div class="over">'+t+'</div><b>'+v+'</b><small>'+c+'</small></div>').join('')+'</div>'}
+function table(labels,rows){return '<div class="scroll"><table><thead><tr>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function head(k,t,sub,actions){return '<div class="top"><div><div class="over">'+k+'</div><h1>'+t+'</h1><p class="small">'+sub+'</p></div><div class="flex actions">'+actions+'</div></div>'}
+function options(list,v,id,label){return '<select aria-label="'+label+'" id="'+id+'">'+list.map(([value,text])=>'<option value="'+value+'" '+(value===v?'selected':'')+'>'+text+'</option>').join('')+'</select>'}
+function choose(){return options(['All six sectors',...sectors].map(x=>[x,x]),sector,'sector','Sector')}
+function exportBtn(t){return '<button class="primary" id="export">'+t+' ↓</button>'}
+function download(rows,file){
+ const keys=Object.keys(rows[0]),csv=[keys,...rows.map(row=>keys.map(k=>row[k]))].map(a=>a.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=file+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),500);
+}
+function group(rows,keys){return [...new Set(rows.map(r=>r.month))].sort().map(month=>{const a=rows.filter(r=>r.month===month);return Object.fromEntries([['month',month],...keys.map(k=>[k,sum(a,k)])])})}
+function plot(data,check){
+ const wrap=$('.plot'),W=Math.max(275,wrap.clientWidth),H=W<500?235:276,L=W<500?42:51,R=W-19,B=H-30,T=15;
+ const all=data.flatMap(d=>[d.actual,d.forecast,d.seasonal,d.upper,d.lower]).filter(x=>x!=null);
+ const step=Math.max(.1,(Math.max(...all)-Math.min(...all))/4),min=Math.max(0,Math.min(...all)-step*.4),max=Math.max(...all)+step*.35;
+ const x=i=>L+i*(R-L)/(data.length-1),y=v=>B-(B-T)*(v-min)/(max-min),pts=(a,k)=>a.map(i=>[x(i),y(data[i][k])].join(',')).join(' ');
+ const ix=data.map((d,i)=>i),real=ix.filter(i=>data[i].actual!=null),pred=ix.filter(i=>data[i].forecast!=null);
+ let g='<svg role="img" aria-label="Monthly sales in billions of dollars" viewBox="0 0 '+W+' '+H+'">';
+ for(let i=0;i<5;i++){let v=min+(max-min)*i/4;g+='<path stroke="#e3ebe5" d="M'+L+' '+y(v)+'H'+R+'"/><text text-anchor="end" x="'+(L-7)+'" y="'+(y(v)+4)+'" fill="#617970" font-size="11">'+(v/1000).toFixed(v>20000?0:1)+'B</text>'}
+ const labels=Math.max(3,Math.floor(W/94));
+ for(let i=0;i<labels;i++){const j=Math.round(i*(data.length-1)/(labels-1));g+='<text x="'+x(j)+'" y="'+(H-6)+'" text-anchor="'+(i===labels-1?'end':'middle')+'" font-size="11" fill="#62766e">'+date(data[j].month,'2-digit')+'</text>'}
+ function line(points,color,width,dash=''){return '<polyline fill="none" points="'+points+'" stroke="'+color+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
+ if(!check){g+='<polygon fill="#f9dcc3" points="'+pts(pred,'upper')+' '+pts([...pred].reverse(),'lower')+'"/>';
+ g+='<path d="M'+x(real.at(-1))+' '+T+'V'+B+'" stroke="#9caa9a" stroke-dasharray="3 5"/>'}
+ else g+=line(pts(ix,'seasonal'),'#9aaba4',1.6,'4 5');
+ g+=line(pts(real,'actual'),'#127159',2.6);
+ g+=line((check?'':pts([real.at(-1)],'actual')+' ')+pts(pred,'forecast'),'#d86c25',2.6,check?'':'5 4');
+ if(!check)for(const i of pred)g+='<circle cx="'+x(i)+'" cy="'+y(data[i].forecast)+'" r="4" fill="#d86c25" stroke="white"/>';
+ wrap.innerHTML=g+'<path id="cursor" stroke="#669a88" stroke-dasharray="3 4"/></svg><div class="tip"></div>';
+ const tip=$('.tip');
+ wrap.onpointermove=e=>{const j=Math.min(data.length-1,Math.max(0,Math.round((e.clientX-wrap.getBoundingClientRect().left-L)*(data.length-1)/(R-L)))),d=data[j];$('#cursor').setAttribute('d','M'+x(j)+' '+T+'V'+B);
+ tip.textContent=[date(d.month),...['actual','forecast','seasonal'].filter(k=>d[k]!=null).map(k=>(k==='seasonal'?'Last year':k[0].toUpperCase()+k.slice(1))+'  '+bn(d[k]))].join('\n');tip.style.display='block';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(j)+10))+'px'};
+ wrap.onpointerleave=()=>{tip.style.display='none';$('#cursor').removeAttribute('d')};
+}
+function wape(rows,k){return sum(rows,r=>Math.abs(r.actual-r[k]))/sum(rows,'actual')}
+function overview(){
+ const raw=D.outlook.filter(match),f=group(raw,['seasonal','forecast','lower','upper']),past=group(D.history.filter(match),['sales_millions']).slice(-24).map(d=>({month:d.month,actual:d.sales_millions})),a=f[0];
+ const growth=a.forecast/a.seasonal-1;
+ const ranking=D.outlook.filter(r=>r.horizon===1).map(d=>({...d,g:d.forecast/d.seasonal-1})).sort((a,b)=>b.g-a.g);
+ main.innerHTML=head('Monthly planning  /  United States','Retail sales outlook','November 2026 to January 2027 · '+sector,choose()+exportBtn('Export forecast'))+
+ stats([['November forecast',bn(a.forecast),'Selected U.S. retail sectors'],['Year over year',sign(growth),'Compared with Nov 2025'],['Three-month sales',bn(sum(f,'forecast')),'Nov 2026 to Jan 2027'],['Forecast error',pct(wape(D.backtest.filter(match),'forecast')),'Historical WAPE · all horizons']])+
+ '<div class="grid"><div class="card"><div class="top"><div><h2>Monthly sales</h2><p class="small">Two years of history and three forecast months</p></div><div class="legend"><span>Actual</span><span class="f">Forecast</span><span class="band">Range</span></div></div><div class="plot"></div><p class="hint">The shaded range uses past forecast errors. Future sales can fall outside it.</p></div>'+
+ '<div class="card"><h2>Growth by sector</h2><p class="small">All sectors · November forecast vs. last year</p>'+ranking.map(d=>'<div class="row"><div class="top"><button class="pick" data-sector="'+d.sector+'">'+d.sector+'</button>'+sign(d.g)+'</div><div class="bar"><i style="background:'+(d.g>=0?'#378164':'#d78548')+';width:'+Math.abs(d.g)*100/Math.max(...ranking.map(z=>Math.abs(z.g)))+'%"></i></div></div>').join('')+'<p class="hint">Bar length shows the size of the change. Select a sector to inspect it.</p></div></div>'+
+ '<div class="card"><div class="top"><h2>Three-month forecast</h2><span class="badge">'+D.summary.modelNames[D.summary.selected]+'</span></div>'+table(['Month','Last year','Forecast','Change','Low estimate','High estimate'],f.map(d=>[date(d.month),bn(d.seasonal),'<b>'+bn(d.forecast)+'</b>',sign(d.forecast/d.seasonal-1),bn(d.lower),bn(d.upper)]))+
+ '<p class="note">For '+sector.toLowerCase()+', the model projects '+bn(Math.abs(a.forecast-a.seasonal))+' '+(growth>=0?'more':'less')+' in November sales than a year earlier. Use Inventory plan to test what this might mean for a fictional store.</p></div>';
+ plot([...past,...f],false);$('#export').onclick=()=>download(raw,'retail-outlook');
+ document.querySelectorAll('[data-sector]').forEach(b=>b.onclick=()=>{sector=b.dataset.sector;render()});
+}
+function results(){
+ const a=D.backtest.filter(match),f=a.filter(r=>r.horizon===horizon),base=wape(a,'seasonal'),m=wape(a,'forecast');
+ const models=Object.keys(D.summary.validation).sort((u,v)=>D.summary.validation[u]-D.summary.validation[v]);
+ main.innerHTML=head('Evaluation  /  Jan 2024 to Oct 2026','How accurate was the forecast?','Metrics cover every forecast horizon unless indicated.',choose()+exportBtn('Export tests'))+
+ stats([['Model WAPE',pct(m),num(a.length)+' forecast errors'],['Last year WAPE',pct(base),'Seasonal benchmark'],['Error reduction',sign(1-m/base),'Relative to last year'],['Range coverage',pct(a.filter(r=>r.actual>=r.lower&&r.actual<=r.upper).length/a.length),'Actual sales inside the range']])+
+ '<div class="grid"><div class="card"><div class="top"><h2>Actual vs. forecast</h2>'+options([1,2,3].map(n=>[n,n+' month'+(n>1?'s':'')+' ahead']),horizon,'h','Forecast horizon')+'</div><div class="legend"><span>Actual</span><span class="f">Forecast</span><span class="base">Last year</span></div><div class="plot"></div><p class="small">The chart adds sectors together. Scores use individual sector errors so offsets cannot hide misses.</p></div>'+
+ '<div class="card"><h2>Model selection</h2><p class="small">Lowest validation error across all six sectors wins.</p>'+table(['Model','Validation','Test¹'],models.map(k=>[D.summary.modelNames[k],pct(D.summary.validation[k]),pct(wape(a,k))]))+'<p class="hint">¹ Test column follows the sector filter. Validation always includes every sector.</p><p class="note">The model was selected using January 2022 to October 2023. Its parameters were then refit through October 2023 and frozen during testing.</p></div></div>'+
+ '<div class="card"><h2>Errors by horizon</h2>'+table(['Horizon','Trials','Model WAPE','Last year WAPE','Signed bias','In range'],[1,2,3].map(n=>{const v=a.filter(r=>r.horizon===n);return [n+' month'+(n>1?'s':''),v.length,pct(wape(v,'forecast')),pct(wape(v,'seasonal')),delta(sum(v,'forecast')/sum(v,'actual')-1),pct(v.filter(r=>r.actual>=r.lower&&r.actual<=r.upper).length/v.length)]}))+
+ '<details class="section"><summary>How to read these scores</summary><p>Weighted absolute percentage error (WAPE) divides total absolute error by total actual sales. Lower is better. Positive bias means overforecasting. The model sees observations through each origin month. The backtest uses a revised snapshot, so real-time results could differ.</p><p>The range uses the 10th and 90th percentiles of actual-to-predicted ratios in validation, pooled across sectors at each horizon. Added ranges are illustrative. Forecasts for the same month at different horizons are correlated.</p></details></div>';
+ plot(group(f,['actual','forecast','seasonal']),true);$('#h').onchange=e=>{horizon=+e.target.value;render()};$('#export').onclick=()=>download(a,'retail-backtest');
+}
+function plan(){
+ // Multi-choice knapsack. Each SKU contributes zero or one pack quantity choice.
+ const items=D.inventory.map(r=>{const f=D.outlook.find(k=>k.sector===r.sector&&k.horizon===1),demand=Math.round(r.prior_units*f.forecast/f.seasonal*(1+settings.shock/100)),supply=r.on_hand+r.inbound;
+ return {...r,demand,supply,target:Math.ceil(demand*(100+settings.buffer)/100),need:Math.max(0,Math.ceil(demand*(100+settings.buffer)/100)-supply)}});
+ const b=settings.budget;
+ let dp=new Int32Array(b+1),trail=[];
+ for(const r of items){
+  const next=dp.slice(),take=new Int16Array(b+1);
+  for(let q=r.pack;q<=Math.ceil(r.need/r.pack)*r.pack;q+=r.pack){
+   const charge=q*r.cost,gain=Math.min(q,r.need);
+   for(let j=charge;j<=b;j++){const score=dp[j-charge]+gain;if(score>next[j]){next[j]=score;take[j]=q}}
+  }trail.push(take);dp=next;
+ }
+ let cash=dp.indexOf(dp[b]);
+ for(let i=items.length-1;i>=0;i--){const r=items[i];r.order=trail[i][cash];r.spend=r.order*r.cost;cash-=r.spend;r.gap=Math.max(0,r.need-r.order);r.excess=Math.max(0,r.supply+r.order-r.target)}
+ return items.sort((a,b)=>b.gap-a.gap||b.spend-a.spend);
+}
+function stock(){
+ const slider=(id,label,min,max,step)=>'<label>'+label+'<b id="'+id+'V"></b><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" id="'+id+'" value="'+settings[id]+'"></label>';
+ main.innerHTML=head('Scenario lab  /  Simulated inventory','November purchase plan','18 fictional products · All six sectors · USD · One ordering cycle','<button id="reset">Reset</button>'+exportBtn('Export order plan'))+
+ '<div class="controls card">'+slider('budget','Spending limit',0,90000,500)+slider('shock','Demand adjustment',-30,30,1)+slider('buffer','Safety stock',0,35,1)+'</div><div id="calc"></div>';
+ function compute(){
+ const rows=plan(),spend=sum(rows,'spend'),gap=sum(rows,'gap'),need=sum(rows,'need');
+ for(let k in settings)$('#'+k+'V').textContent=k==='budget'?usd(settings[k]):settings[k]+'%';
+ $('#calc').innerHTML=stats([['Proposed spend',usd(spend),usd(settings.budget-spend)+' unspent'],['Order volume',num(sum(rows,'order')),'Units in full case packs'],['Remaining gap',num(gap),'Units below target incl. buffer'],['Covered gaps',need?pct(1-gap/need):'100%','Of required replenishment units']])+
+ '<div class="card"><div class="top"><div><h2>Suggested purchase orders</h2><p class="small">Products with the largest remaining gaps appear first. Supply includes inbound units.</p></div><span class="badge">Simulation only</span></div>'+
+ '<details><summary>What is optimized?</summary><p>Last November’s fictional units are scaled by the forecast sector sales ratio and the demand adjustment. The safety buffer increases the resulting target. This assumes unchanged prices and product mix.</p><p>The solver maximizes units of shortage covered without breaking case packs or exceeding the budget. It chooses the lowest spend among equally effective plans. Treating units equally can favor inexpensive items. Margin, supplier lead times and substitution are excluded.</p></details>'+
+ '<p class="note">'+(gap?num(gap)+' units remain below target. Review '+rows[0].product.toLowerCase()+' first ('+num(rows[0].gap)+' units short). Increase the limit or reduce the buffer to compare plans.':'All targets are covered. Try a lower limit to see when shortages appear.')+'</p>'+
+ table(['Product','SKU','Demand','Target','Supply','Pack','Order','Spend','Gap','Excess'],rows.map(r=>[r.product,r.sku,r.demand,r.target,r.supply,r.pack,'<b>'+r.order+'</b>',usd(r.spend),r.gap?'<b class="negative">'+r.gap+'</b>':'0',r.excess]))+'</div>';
+ $('#export').onclick=()=>download(rows.map(r=>({...r,...settings})),'order-plan');
+ }
+ for(let k in settings)$('#'+k).oninput=e=>{settings[k]=+e.target.value;compute()};
+ $('#reset').onclick=()=>{settings={budget:30000,shock:0,buffer:10};stock()};compute();
+}
+function render(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',b.dataset.tab===tab)});({overview,test:results,stock})[tab]();if($('#sector'))$('#sector').onchange=e=>{sector=e.target.value;render()}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});let timer;window.onresize=()=>{clearTimeout(timer);if(tab!=='stock')timer=setTimeout(render,140)};render();
+</script></html>

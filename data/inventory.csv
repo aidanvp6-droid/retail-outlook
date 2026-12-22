@@ -1,0 +1,19 @@
+sku,sector,product,prior_units,on_hand,inbound,cost,pack
+AP-10,Apparel,Training tee,545,335,24,12,12
+AP-20,Apparel,Fleece pullover,330,302,16,32,8
+AP-30,Apparel,Running shorts,240,295,0,15,10
+FW-10,Footwear,Trail runner,192,104,12,61,6
+FW-20,Footwear,Court sneaker,305,191,30,48,6
+FW-30,Footwear,Training shoe,218,266,0,53,6
+SP-10,Sporting goods,Cricket bat,155,94,6,57,6
+SP-20,Sporting goods,Match ball,390,155,60,14,12
+SP-30,Sporting goods,Training mat,170,210,0,17,10
+EL-10,Electronics,Wireless earbuds,390,200,60,31,12
+EL-20,Electronics,Activity tracker,285,253,18,42,6
+EL-30,Electronics,USB-C hub,226,255,0,21,8
+HI-10,Home improvement,Tool kit,188,123,12,44,4
+HI-20,Home improvement,Work light,360,265,12,16,12
+HI-30,Home improvement,Utility shelf,145,185,0,42,2
+FN-10,Furniture,Desk chair,112,76,6,78,2
+FN-20,Furniture,Side table,88,64,2,52,2
+FN-30,Furniture,Floor lamp,184,142,12,28,4

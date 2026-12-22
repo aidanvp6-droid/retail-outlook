@@ -1,0 +1,30 @@
+// Optional measures for a table imported as 'backtest' from results/backtest.csv.
+// Create one measure at a time. The first four measures are percentages.
+// Each row represents a sector and target month at exactly one horizon.
+
+Model WAPE =
+DIVIDE(
+    SUMX('backtest', ABS('backtest'[forecast] - 'backtest'[actual])),
+    SUM('backtest'[actual])
+)
+
+Prior Year WAPE =
+DIVIDE(
+    SUMX('backtest', ABS('backtest'[seasonal] - 'backtest'[actual])),
+    SUM('backtest'[actual])
+)
+
+Relative Error Reduction =
+DIVIDE([Prior Year WAPE] - [Model WAPE], [Prior Year WAPE])
+
+Signed Bias =
+DIVIDE(
+    SUM('backtest'[forecast]) - SUM('backtest'[actual]),
+    SUM('backtest'[actual])
+)
+
+Actual Sales USD Millions =
+IF(HASONEVALUE('backtest'[horizon]), SUM('backtest'[actual]))
+
+Forecast USD Millions =
+IF(HASONEVALUE('backtest'[horizon]), SUM('backtest'[forecast]))

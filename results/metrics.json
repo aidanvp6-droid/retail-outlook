@@ -1,0 +1,22 @@
+{
+  "selected": "ridge",
+  "modelNames": {
+    "seasonal": "Last year",
+    "momentum": "3-month trend",
+    "ridge": "Ridge regression",
+    "boosted": "Gradient boosting"
+  },
+  "validation": {
+    "seasonal": 0.04670709548541327,
+    "momentum": 0.04609651147285104,
+    "ridge": 0.04008834966238886,
+    "boosted": 0.04017471237374768
+  },
+  "test": {
+    "seasonal": 0.04267200785260449,
+    "momentum": 0.029602841872511873,
+    "ridge": 0.029185272226908174,
+    "boosted": 0.029590503228155422
+  },
+  "coverage": 0.8055555555555556
+}

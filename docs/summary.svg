@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 235" width="1000" height="235" role="img" aria-labelledby="title">
+<title id="title">Retail Outlook   /   Monthly sales across six U.S. sectors</title>
+<rect width="1000" height="235" rx="18" fill="#104939"/>
+<g fill="white" font-family="Arial, sans-serif">
+<text x="34" y="41" font-weight="bold" font-size="21">Retail Outlook   /   Monthly sales across six U.S. sectors</text>
+<path stroke="#ffffff" opacity=".23" d="M34 61H966M335 84V168M657 84V168"/><text x="34" y="125" font-size="49" font-weight="bold" fill="#ffffff">4.27%</text><text x="36" y="157" font-size="21">Last year</text><text x="357" y="125" font-size="49" font-weight="bold" fill="#ffffff">2.96%</text><text x="359" y="157" font-size="21">Recent trend</text><text x="680" y="125" font-size="49" font-weight="bold" fill="#D3F79E">2.92%</text><text x="682" y="157" font-size="21">Ridge regression</text><text x="35" y="209" font-size="18" fill="#DFEDEB">612 historical comparisons   ·   Lower weighted error is better</text></g></svg>
