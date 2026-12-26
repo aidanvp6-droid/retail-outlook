@@ -1,4 +1,9 @@
 {
+  "challenger": {
+    "boost_weight": 0.4,
+    "validation": 0.03954469843066824,
+    "test": 0.029001657170523297
+  },
   "selected": "ridge",
   "modelNames": {
     "seasonal": "Last year",

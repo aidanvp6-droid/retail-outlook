@@ -20,6 +20,25 @@ The model estimates $93.17 billion of November 2026 sales across the six selecte
 
 The sample store has 18 fictional SKUs. Under a $30,000 budget and a 10% buffer, the default plan spends $29,968 on 1,218 units with 265 target units still uncovered. Review the largest remaining gaps and compare alternative spending limits. If margins or customer priorities differ substantially, replace the equal-unit objective with margin-weighted shortage costs.
 
+## Budget decision
+
+[Try a $10,000 cut](https://aidanvp6-droid.github.io/projects/retail-outlook/#budget) · [Read the case study](https://aidanvp6-droid.github.io/cases/retail-outlook/)
+
+With the default 10% safety buffer, a 50% markup on base unit costs and a monthly 2% carrying charge on stock above target, the scenario planner produces the following estimates.
+
+| Case | Spend | Short of target | Short of demand | Gross margin at risk | Extra holding cost |
+|---|---:|---:|---:|---:|---:|
+| $30k base | $29,968 | 265 | 197 | $6,057 | $57.88 |
+| $20k budget | $19,964 | 481 | 346 | $9,509 | $55.12 |
+| 25% demand increase | $29,984 | 1,084 | 792 | $20,285 | $0.56 |
+| 15% cost increase | $29,982.80 | 346 | 246 | $5,060.30 | $64.35 |
+
+The model assumes lost sales for units below demand. Dollar exposure multiplies these units by retail price less current cost. Increasing cost can reduce the margin per missed sale even as the shortage worsens. The simulator keeps prices fixed and applies a common supplier cost shock, allowing exact whole-pack optimization in base dollars after scaling the ceiling down. Compare customer service, cash and margin together. The largest financial exposure guides the recommendation separately from the unit objective.
+
+## Second model
+
+The existing ridge pipeline stays in place. A research comparison searches eleven weights in 10-point increments between ridge and gradient boosting using validation WAPE alone. The 60/40 blend scored 3.95% on validation and 2.90% on the same historical test against 2.92% for ridge. Earlier analysis already examined this test window. The small difference needs confirmation on later months before changing models. [Inspect the comparison](https://aidanvp6-droid.github.io/projects/retail-outlook/#test) by sector, or compare the blend and forecast columns in the CSVs.
+
 ## Evidence
 
 [Data inventory, provenance and SQL examples](docs/sources.md) · [Test predictions](results/backtest.csv) · [Scorecard](results/scorecard.csv) · [Forecast](results/outlook.csv)

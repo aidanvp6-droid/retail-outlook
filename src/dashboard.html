@@ -15,6 +15,18 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text
 @media(max-width:950px){.meta{display:none}.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.card,.kpi{padding:18px}.top{flex-wrap:wrap}.controls{gap:15px}.wrap{width:94%}}
 @media(max-width:670px){nav{align-items:flex-start;flex-direction:column;padding-top:14px;gap:8px}.tabs{gap:10px;justify-content:space-between}.tabs button{padding:10px 2px;font-size:13px}.card,.kpi{padding:14px}.kpis{gap:8px}.kpi .over{font-size:10px;letter-spacing:.5px}.kpi small{font-size:12px}.grid{gap:12px}.controls{grid-template-columns:1fr}.top{gap:10px}main{padding-top:24px}h2{font-size:17px}.actions{font-size:13px}.wrap{width:93%}.kpi b{font-size:23px}.small{font-size:12px}}
 @media print{.tabs,button,.controls{display:none}.grid{display:block}.card{margin:10px 0;break-inside:avoid}.scroll{overflow:visible}body{background:white}header,.brand,.meta{color:#10382f}}
+
+.presets,.launch{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.launch{background:#e3efdf;justify-content:space-between;padding:12px 18px;border-radius:12px;margin-bottom:18px}
+.launch button,.presets button{font-size:14px;padding:8px 12px}
+.presets [aria-pressed=true]{background:#154e41;color:#fff;border-color:#154e41}
+.choices{margin-bottom:18px}.choices .controls{grid-template-columns:repeat(4,1fr);margin:8px 0}
+.rank{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px;margin-top:10px}.rank .bar{grid-column:1/-1;height:6px}
+.grid{grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr)}
+.grid .card{overflow-wrap:anywhere}.grid .card h2{margin-top:3px}
+#calc .kpi b{font-size:clamp(19px,2.1vw,32px)}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}.choices .controls{grid-template-columns:1fr 1fr}}
+@media(max-width:670px){.launch{font-size:14px}.tabs{width:100%;gap:4px}.tabs button{font-size:12px}.choices .controls{grid-template-columns:1fr}.controls{gap:9px}.kpi{padding:12px}#calc .kpi b{font-size:clamp(15px,4.6vw,23px)}.presets{display:grid;grid-template-columns:1fr 1fr;width:100%}.presets button{font-size:13px;padding:9px 4px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header><nav class="wrap"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 22V32H10V22Z M14 14V32H21V14Z M25 5V32H32V5Z" fill="#d2f59b"/></svg>Retail Outlook</div>
 <div class="tabs"><button data-tab="overview" class="active">Sales outlook</button><button data-tab="test">Model results</button><button data-tab="stock">Inventory plan</button></div><div class="meta">Data through Oct 2026</div></nav></header>
@@ -70,12 +82,23 @@ function overview(){
  const ranking=D.outlook.filter(r=>r.horizon===1).map(d=>({...d,g:d.forecast/d.seasonal-1})).sort((a,b)=>b.g-a.g);
  main.innerHTML=head('Monthly planning  /  United States','Retail sales outlook','November 2026 to January 2027 · '+sector,choose()+exportBtn('Export forecast'))+
  stats([['November forecast',bn(a.forecast),'Selected U.S. retail sectors'],['Year over year',sign(growth),'Compared with Nov 2025'],['Three-month sales',bn(sum(f,'forecast')),'Nov 2026 to Jan 2027'],['Forecast error',pct(wape(D.backtest.filter(match),'forecast')),'Historical WAPE · all horizons']])+
+ '<div class="launch"><span><b>Try a buying decision</b> &nbsp; What if a store cuts its budget from $30,000 to $20,000?</span><button class="primary" id="try">Test the budget cut →</button></div>'+
  '<div class="grid"><div class="card"><div class="top"><div><h2>Monthly sales</h2><p class="small">Two years of history and three forecast months</p></div><div class="legend"><span>Actual</span><span class="f">Forecast</span><span class="band">Range</span></div></div><div class="plot"></div><p class="hint">The shaded range uses past forecast errors. Future sales can fall outside it.</p></div>'+
  '<div class="card"><h2>Growth by sector</h2><p class="small">All sectors · November forecast vs. last year</p>'+ranking.map(d=>'<div class="row"><div class="top"><button class="pick" data-sector="'+d.sector+'">'+d.sector+'</button>'+sign(d.g)+'</div><div class="bar"><i style="background:'+(d.g>=0?'#378164':'#d78548')+';width:'+Math.abs(d.g)*100/Math.max(...ranking.map(z=>Math.abs(z.g)))+'%"></i></div></div>').join('')+'<p class="hint">Bar length shows the size of the change. Select a sector to inspect it.</p></div></div>'+
  '<div class="card"><div class="top"><h2>Three-month forecast</h2><span class="badge">'+D.summary.modelNames[D.summary.selected]+'</span></div>'+table(['Month','Last year','Forecast','Change','Low estimate','High estimate'],f.map(d=>[date(d.month),bn(d.seasonal),'<b>'+bn(d.forecast)+'</b>',sign(d.forecast/d.seasonal-1),bn(d.lower),bn(d.upper)]))+
  '<p class="note">For '+sector.toLowerCase()+', the model projects '+bn(Math.abs(a.forecast-a.seasonal))+' '+(growth>=0?'more':'less')+' in November sales than a year earlier. Use Inventory plan to test what this might mean for a fictional store.</p></div>';
- plot([...past,...f],false);$('#export').onclick=()=>download(raw,'retail-outlook');
+ plot([...past,...f],false);
+ $('#try').onclick=()=>{tab='stock';settings={...defaults,...scenarios[1][1]};render();window.scrollTo(0,0)};$('#export').onclick=()=>download(raw,'retail-outlook');
  document.querySelectorAll('[data-sector]').forEach(b=>b.onclick=()=>{sector=b.dataset.sector;render()});
+}
+function challenger(a){
+ const score=wape(a,'blend'),ridge=wape(a,'ridge'),v=D.summary.challenger;
+ const choices=[['Ridge',ridge],['Blend',score],['Prior year',wape(a,'seasonal')]];
+ const best=score<ridge;
+ return '<div class="card" style="margin-bottom:18px"><div class="over">Research comparison · '+sector+'</div><h2>Does a second model help?</h2>'+
+ choices.map(([label,k])=>'<div class="rank"><span>'+label+'</span><b>'+pct(k)+'</b><div class="bar"><i style="background:'+(label==='Blend'?'#db762d':'#39876e')+';width:'+100*k/Math.max(...choices.map(x=>x[1]))+'%"></i></div></div>').join('')+
+ '<p class="note">The blend scores '+(Math.abs(ridge-score)*100).toFixed(3)+' percentage points '+(best?'lower':'higher')+' than ridge on these historical forecasts. '+(best?'Compare on new months before switching.':'Keep ridge for this selection.')+'</p>'+
+ '<p class="hint">Across all sectors, validation favored '+num(100*(1-v.boost_weight))+'% ridge and '+num(v.boost_weight*100)+'% gradient boosting. Validation WAPE was '+pct(v.validation)+'. This exploratory comparison reuses the original test period. The default dashboard and order plan retain ridge.</p></div>';
 }
 function results(){
  const a=D.backtest.filter(match),f=a.filter(r=>r.horizon===horizon),base=wape(a,'seasonal'),m=wape(a,'forecast');
@@ -83,45 +106,97 @@ function results(){
  main.innerHTML=head('Evaluation  /  Jan 2024 to Oct 2026','How accurate was the forecast?','Metrics cover every forecast horizon unless indicated.',choose()+exportBtn('Export tests'))+
  stats([['Model WAPE',pct(m),num(a.length)+' forecast errors'],['Last year WAPE',pct(base),'Seasonal benchmark'],['Error reduction',sign(1-m/base),'Relative to last year'],['Range coverage',pct(a.filter(r=>r.actual>=r.lower&&r.actual<=r.upper).length/a.length),'Actual sales inside the range']])+
  '<div class="grid"><div class="card"><div class="top"><h2>Actual vs. forecast</h2>'+options([1,2,3].map(n=>[n,n+' month'+(n>1?'s':'')+' ahead']),horizon,'h','Forecast horizon')+'</div><div class="legend"><span>Actual</span><span class="f">Forecast</span><span class="base">Last year</span></div><div class="plot"></div><p class="small">The chart adds sectors together. Scores use individual sector errors so offsets cannot hide misses.</p></div>'+
- '<div class="card"><h2>Model selection</h2><p class="small">Lowest validation error across all six sectors wins.</p>'+table(['Model','Validation','Test¹'],models.map(k=>[D.summary.modelNames[k],pct(D.summary.validation[k]),pct(wape(a,k))]))+'<p class="hint">¹ Test column follows the sector filter. Validation always includes every sector.</p><p class="note">The model was selected using January 2022 to October 2023. Its parameters were then refit through October 2023 and frozen during testing.</p></div></div>'+
- '<div class="card"><h2>Errors by horizon</h2>'+table(['Horizon','Trials','Model WAPE','Last year WAPE','Signed bias','In range'],[1,2,3].map(n=>{const v=a.filter(r=>r.horizon===n);return [n+' month'+(n>1?'s':''),v.length,pct(wape(v,'forecast')),pct(wape(v,'seasonal')),delta(sum(v,'forecast')/sum(v,'actual')-1),pct(v.filter(r=>r.actual>=r.lower&&r.actual<=r.upper).length/v.length)]}))+
+ '<div class="card"><h2>Original model selection</h2><p class="small">Lowest validation error across all six sectors wins.</p>'+table(['Model','Validation','Test¹'],models.map(k=>[D.summary.modelNames[k],pct(D.summary.validation[k]),pct(wape(a,k))]))+'<p class="hint">¹ Test column follows the sector filter. Validation always includes every sector.</p><p class="note">The model was selected using January 2022 to October 2023. Its parameters were then refit through October 2023 and frozen during testing.</p></div></div>'+
+ challenger(a)+'<div class="card"><h2>Errors by horizon</h2>'+table(['Horizon','Trials','Model WAPE','Last year WAPE','Signed bias','In range'],[1,2,3].map(n=>{const v=a.filter(r=>r.horizon===n);return [n+' month'+(n>1?'s':''),v.length,pct(wape(v,'forecast')),pct(wape(v,'seasonal')),delta(sum(v,'forecast')/sum(v,'actual')-1),pct(v.filter(r=>r.actual>=r.lower&&r.actual<=r.upper).length/v.length)]}))+
  '<details class="section"><summary>How to read these scores</summary><p>Weighted absolute percentage error (WAPE) divides total absolute error by total actual sales. Lower is better. Positive bias means overforecasting. The model sees observations through each origin month. The backtest uses a revised snapshot, so real-time results could differ.</p><p>The range uses the 10th and 90th percentiles of actual-to-predicted ratios in validation, pooled across sectors at each horizon. Added ranges are illustrative. Forecasts for the same month at different horizons are correlated.</p></details></div>';
  plot(group(f,['actual','forecast','seasonal']),true);$('#h').onchange=e=>{horizon=+e.target.value;render()};$('#export').onclick=()=>download(a,'retail-backtest');
 }
-function plan(){
- // Multi-choice knapsack. Each SKU contributes zero or one pack quantity choice.
- const items=D.inventory.map(r=>{const f=D.outlook.find(k=>k.sector===r.sector&&k.horizon===1),demand=Math.round(r.prior_units*f.forecast/f.seasonal*(1+settings.shock/100)),supply=r.on_hand+r.inbound;
- return {...r,demand,supply,target:Math.ceil(demand*(100+settings.buffer)/100),need:Math.max(0,Math.ceil(demand*(100+settings.buffer)/100)-supply)}});
- const b=settings.budget;
+const defaults={budget:30000,shock:0,buffer:10,costChange:0,markup:50,carry:2};
+const scenarios=[
+ ['Base plan',{}],['Budget cut',{budget:20000}],['Holiday rush',{shock:25}],['Supplier hike',{costChange:15}]
+];
+settings={...defaults};
+function plan(config=settings){
+ const s={...defaults,...config};
+ const items=D.inventory.map(r=>{
+   const f=D.outlook.find(k=>k.sector===r.sector&&k.horizon===1);
+   const demand=Math.round(r.prior_units*f.forecast/f.seasonal*(1+s.shock/100));
+   const supply=r.on_hand+r.inbound,target=Math.ceil(demand*(100+s.buffer)/100);
+   return {...r,demand,supply,target,need:Math.max(0,target-supply)};
+ });
+ // Every unit cost is an integer number of base dollars. A common percent
+ // shock makes each base dollar cost exactly (100+shock) cents.
+ const scale=100+s.costChange,b=Math.floor(100*s.budget/scale);
  let dp=new Int32Array(b+1),trail=[];
  for(const r of items){
   const next=dp.slice(),take=new Int16Array(b+1);
   for(let q=r.pack;q<=Math.ceil(r.need/r.pack)*r.pack;q+=r.pack){
    const charge=q*r.cost,gain=Math.min(q,r.need);
-   for(let j=charge;j<=b;j++){const score=dp[j-charge]+gain;if(score>next[j]){next[j]=score;take[j]=q}}
-  }trail.push(take);dp=next;
+   for(let j=charge;j<=b;j++){
+    const score=dp[j-charge]+gain;
+    if(score>next[j]){next[j]=score;take[j]=q}
+   }
+  }
+  trail.push(take);dp=next;
  }
  let cash=dp.indexOf(dp[b]);
- for(let i=items.length-1;i>=0;i--){const r=items[i];r.order=trail[i][cash];r.spend=r.order*r.cost;cash-=r.spend;r.gap=Math.max(0,r.need-r.order);r.excess=Math.max(0,r.supply+r.order-r.target)}
+ for(let i=items.length-1;i>=0;i--){
+  const r=items[i];r.order=trail[i][cash];cash-=r.order*r.cost;
+  r.unitCost=r.cost*scale/100;r.spend=r.order*r.cost*scale/100;
+  r.gap=Math.max(0,r.need-r.order);
+  r.excess=Math.max(0,r.supply+r.order-r.target);
+  r.unfilled=Math.max(0,r.demand-r.supply-r.order);
+  r.marginAtRisk=r.unfilled*r.cost*(s.markup-s.costChange)/100;
+  r.holding=Math.round(r.excess*r.cost*scale*s.carry/100)/100;
+ }
  return items.sort((a,b)=>b.gap-a.gap||b.spend-a.spend);
 }
+const basePlan=plan(defaults);
+const cashFmt=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 function stock(){
- const slider=(id,label,min,max,step)=>'<label>'+label+'<b id="'+id+'V"></b><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" id="'+id+'" value="'+settings[id]+'"></label>';
- main.innerHTML=head('Scenario lab  /  Simulated inventory','November purchase plan','18 fictional products · All six sectors · USD · One ordering cycle','<button id="reset">Reset</button>'+exportBtn('Export order plan'))+
- '<div class="controls card">'+slider('budget','Spending limit',0,90000,500)+slider('shock','Demand adjustment',-30,30,1)+slider('buffer','Safety stock',0,35,1)+'</div><div id="calc"></div>';
+ const slider=(id,label,min,max,step)=>`<label>${label}<b id="${id}V"></b><input type="range" min="${min}" max="${max}" step="${step}" id="${id}" value="${settings[id]}"></label>`;
+ main.innerHTML=head('Scenario lab  /  Simulated store','November purchase plan','18 products · All six sectors · One order cycle · Ridge forecast','<button id="reset">Reset</button>'+exportBtn('Export order plan'))+
+ `<div class="card choices"><div class="top"><h2>Test a decision</h2><div class="presets">${scenarios.map(([label],j)=>`<button data-preset="${j}">${label}</button>`).join('')}</div></div>
+ <div class="controls">${slider('budget','Spending limit',0,90000,500)}${slider('shock','Demand adjustment',-30,30,1)}${slider('buffer','Safety stock',0,35,1)}${slider('costChange','Supplier price increase',0,25,1)}</div>
+ <details><summary>Financial assumptions</summary><div class="controls">${slider('markup','Retail markup on base cost',30,100,5)}${slider('carry','Monthly carrying rate',0,10,1)}</div>
+ <p>Assume each missed sale loses the retail price less current unit cost. Selling prices stay fixed during supplier increases. Only inventory above the safety target incurs the extra carrying charge shown here. Figures are scenarios, not historical losses.</p></details></div><div id="calc"></div>`;
  function compute(){
- const rows=plan(),spend=sum(rows,'spend'),gap=sum(rows,'gap'),need=sum(rows,'need');
- for(let k in settings)$('#'+k+'V').textContent=k==='budget'?usd(settings[k]):settings[k]+'%';
- $('#calc').innerHTML=stats([['Proposed spend',usd(spend),usd(settings.budget-spend)+' unspent'],['Order volume',num(sum(rows,'order')),'Units in full case packs'],['Remaining gap',num(gap),'Units below target incl. buffer'],['Covered gaps',need?pct(1-gap/need):'100%','Of required replenishment units']])+
- '<div class="card"><div class="top"><div><h2>Suggested purchase orders</h2><p class="small">Products with the largest remaining gaps appear first. Supply includes inbound units.</p></div><span class="badge">Simulation only</span></div>'+
- '<details><summary>What is optimized?</summary><p>Last November’s fictional units are scaled by the forecast sector sales ratio and the demand adjustment. The safety buffer increases the resulting target. This assumes unchanged prices and product mix.</p><p>The solver maximizes units of shortage covered without breaking case packs or exceeding the budget. It chooses the lowest spend among equally effective plans. Treating units equally can favor inexpensive items. Margin, supplier lead times and substitution are excluded.</p></details>'+
- '<p class="note">'+(gap?num(gap)+' units remain below target. Review '+rows[0].product.toLowerCase()+' first ('+num(rows[0].gap)+' units short). Increase the limit or reduce the buffer to compare plans.':'All targets are covered. Try a lower limit to see when shortages appear.')+'</p>'+
- table(['Product','SKU','Demand','Target','Supply','Pack','Order','Spend','Gap','Excess'],rows.map(r=>[r.product,r.sku,r.demand,r.target,r.supply,r.pack,'<b>'+r.order+'</b>',usd(r.spend),r.gap?'<b class="negative">'+r.gap+'</b>':'0',r.excess]))+'</div>';
- $('#export').onclick=()=>download(rows.map(r=>({...r,...settings})),'order-plan');
+  const rows=plan(),spend=sum(rows,'spend'),gap=sum(rows,'gap'),need=sum(rows,'need');
+  const loss=sum(rows,'marginAtRisk'),miss=sum(rows,'unfilled'),extra=sum(rows,'holding');
+  const baseGap=sum(basePlan,'gap'),change=gap-baseGap;
+  for(let k in settings)$('#'+k+'V').textContent=k==='budget'?usd(settings[k]):(k==='shock'&&settings[k]>0?'+':'')+settings[k]+'%';
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',Object.entries({...defaults,...scenarios[b.dataset.preset][1]}).every(([k,v])=>settings[k]===v)));
+  const risk=rows.filter(r=>r.unfilled).sort((a,b)=>b.marginAtRisk-a.marginAtRisk);
+  const high=risk[0],enough=rows.reduce((s,r)=>s+Math.ceil(r.need/r.pack)*r.pack*r.unitCost,0);
+  const list=high?risk.slice(0,5):rows.filter(r=>r.excess).sort((a,b)=>b.excess-a.excess).slice(0,5);
+  const metric=high?'marginAtRisk':'excess';
+  const action=high?`Review <b>${high.product.toLowerCase()}</b> first. ${high.unfilled} potential missed sales put ${cashFmt(high.marginAtRisk)} of margin at risk. Check for transfers or negotiate smaller packs before placing the order.`:
+   gap?'Demand is covered. The remaining shortfall is in safety stock. Check delivery lead times before adding inventory.':'Demand and safety stock are covered. Avoid buying additional packs unless demand rises.';
+  $('#calc').innerHTML=stats([['Proposed spend',cashFmt(spend),cashFmt(settings.budget-spend)+' unspent'],['Remaining gap',num(gap),num(miss)+' below demand · '+num(gap-miss)+' buffer'],['Margin at risk',cashFmt(loss),'If unmet demand is lost'],['Extra holding cost',cashFmt(extra),num(sum(rows,'excess'))+' excess units · one month']])+
+  `<div class="grid"><div class="card"><div class="over">Buyer recommendation</div><h2>${change===0?'Same target gap as the base plan':num(Math.abs(change))+(change>0?' more':' fewer')+' units short of target'}</h2>
+  <p class="hint">Base gap ${baseGap} units · Scenario gap ${gap} units · Includes safety stock</p>
+  <p class="note" aria-live="polite">${action}</p><p class="hint">Full coverage costs ${cashFmt(enough)} in whole packs. ${gap?'The spending limit would need to rise by '+cashFmt(Math.max(0,enough-settings.budget))+'.':'The proposed order is within budget.'}</p></div>
+  <div class="card"><h2>${high?'Margin at risk by product':'Excess units by product'}</h2>
+  ${list.map(r=>`<div class="rank"><span>${r.product}</span><b>${high?cashFmt(r[metric]):r[metric]}</b><div class="bar"><i style="width:${100*r[metric]/list[0][metric]}%"></i></div></div>`).join('')||'<p class="hint">No excess stock.</p>'}</div></div>`+
+  '<div class="card"><div class="top"><div><h2>Suggested purchase orders</h2><p class="small">'+num(sum(rows,'order'))+' units in whole packs · '+(need?pct(1-gap/need):'100%')+' of replenishment needs covered</p></div><span class="badge">Simulation only</span></div>'+
+  '<details><summary>How does the planner decide?</summary><p>Prior November units are scaled by the sector sales forecast relative to last year, then adjusted for demand. Targets include a safety buffer. Supply includes inbound units.</p><p>The planner covers as many missing units as possible, then minimizes spend. This can favor inexpensive products. Dollar exposure is a separate check for the buyer. No lead times, substitutions or backorders are modeled.</p></details>'+
+  table(['Product','SKU','Demand','Target','Supply','Pack','Order','Spend','Gap','Excess','Margin at risk'],rows.map(r=>[r.product,r.sku,r.demand,r.target,r.supply,r.pack,'<b>'+r.order+'</b>',cashFmt(r.spend),r.gap?'<b class="negative">'+r.gap+'</b>':'0',r.excess,cashFmt(r.marginAtRisk)]))+'</div>';
+  $('#export').onclick=()=>download(rows.map(r=>({...r,...settings})),'order-plan');
  }
  for(let k in settings)$('#'+k).oninput=e=>{settings[k]=+e.target.value;compute()};
- $('#reset').onclick=()=>{settings={budget:30000,shock:0,buffer:10};stock()};compute();
+ function apply(j){
+  settings={...defaults,...scenarios[j][1]};
+  for(let k in settings)$('#'+k).value=settings[k];compute();
+ }
+ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>apply(+b.dataset.preset));
+ $('#reset').onclick=()=>apply(0);compute();
 }
 function render(){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',b.dataset.tab===tab)});({overview,test:results,stock})[tab]();if($('#sector'))$('#sector').onchange=e=>{sector=e.target.value;render()}}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});let timer;window.onresize=()=>{clearTimeout(timer);if(tab!=='stock')timer=setTimeout(render,140)};render();
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});if(window.location){
+ const route=window.location.hash.slice(1);
+ if(['budget','holiday','supplier','stock'].includes(route)){
+  tab='stock';settings={...defaults,...scenarios[{budget:1,holiday:2,supplier:3,stock:0}[route]][1]};
+ }else if(route==='test')tab='test';
+}
+let timer;window.onresize=()=>{clearTimeout(timer);if(tab!=='stock')timer=setTimeout(render,140)};render();
 </script></html>

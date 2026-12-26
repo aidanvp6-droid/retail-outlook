@@ -37,3 +37,20 @@ for(const b of [0,1200,3500,5350]){
  assert.equal(least,a.reduce((s,r)=>s+r.spend,0));
 }
 console.log('Dashboard rendering logic, budget, packs and optimality checks passed.')
+const full=vm.createContext({document,window:{location:{hash:'#budget'}},console});
+const test=s=>vm.runInContext(s,full);
+test(code);
+assert.equal(test('tab'),'stock');
+assert.equal(test("sum(plan(),'gap')"),481);
+assert.equal(test("sum(plan(),'marginAtRisk')"),9509);
+assert.equal(test("sum(plan(),'unfilled')"),346);
+assert.equal(test("sum(basePlan,'marginAtRisk')"),6057);
+assert.equal(test("sum(plan(scenarios[2][1]),'gap')"),1084);
+assert.equal(test("sum(plan(scenarios[3][1]),'gap')"),346);
+for(const c of [0,1,15,25]){
+ const rows=test('plan({costChange:'+c+'})');
+ assert(rows.reduce((s,r)=>s+Math.round(r.spend*100),0)<=3000000);
+ assert(rows.every(x=>x.unfilled<=x.gap && x.holding>=0 && x.marginAtRisk>=0));
+}
+test("results()");assert.match(elements['#main'].innerHTML,/2.90%/);
+console.log("Preset scenarios, pack spending and margin checks passed.");

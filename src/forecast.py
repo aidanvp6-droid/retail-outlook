@@ -78,15 +78,27 @@ def wape(f, model):
     return float((f[model]-f.actual).abs().sum()/f.actual.sum())
 
 
+def blend(rows, weight):
+    return (1-weight)*rows.ridge+weight*rows.boosted
+
+
+def select_weight(validation):
+    # No test data is passed to this search. Prefer simpler ridge on ties.
+    return min([i/10 for i in range(11)],
+               key=lambda w: (blend(validation,w)-validation.actual).abs().sum())
+
+
 def evaluate(panel):
     validation=predict(panel,'2021-10-01',panel.month.between('2022-01-01','2023-10-01'))
     scores={m:wape(validation,m) for m in MODELS}
     # Freeze the selection before evaluating the final period.
     selected=min(scores,key=scores.get)
+    weight=select_weight(validation)
     test=predict(panel,'2023-10-01',panel.month.between('2024-01-01','2026-10-01'))
     future=predict(panel,'2026-10-01',panel.origin.eq('2026-10-01'))
     for f in (validation,test,future):
         f['forecast']=f[selected]
+        f['blend']=blend(f,weight)
         f['model']=selected
     # Historical residuals, pooled across sectors by horizon. These are descriptive bands.
     for h,g in validation.groupby('horizon'):
@@ -95,7 +107,12 @@ def evaluate(panel):
             ix=f.horizon.eq(h)
             f.loc[ix,'lower']=f.loc[ix,'forecast']*lo
             f.loc[ix,'upper']=f.loc[ix,'forecast']*hi
-    summary={'selected':selected,'modelNames':NAMES,'validation':scores,
+            bl,bh=(g.actual/g.blend).quantile([.1,.9])
+            f.loc[ix,'blend_low']=f.loc[ix,'blend']*bl
+            f.loc[ix,'blend_high']=f.loc[ix,'blend']*bh
+    summary={'challenger':{'boost_weight':weight,
+             'validation':wape(validation,'blend'),'test':wape(test,'blend')},
+             'selected':selected,'modelNames':NAMES,'validation':scores,
              'test':{m:wape(test,m) for m in MODELS},
              'coverage':float(test.actual.between(test.lower,test.upper).mean())}
     return validation,test,future,summary
